@@ -1,0 +1,2172 @@
+
+# 2026-07-24 02:25:46.781560
++n
+
+# 2026-07-24 02:26:33.912645
++من انت
+
+# 2026-07-24 02:29:11.612639
++n
+
+# 2026-07-24 02:29:25.120948
++من انت
+
+# 2026-07-24 02:36:09.400681
++markdown
++
++Copy
++═══════════════════════════════════════════════════════════════════════════════
++
++OMNIS-CODE v4.0 — SPECIALIZED EDITION
++
++PROJECT: AGENT UI WORKFLOW (Visual AI Agent Builder)
++
++CLASSIFICATION: [L6, CODE+ARCHITECT, R3, A3] — AUTONOMOUS FULL-STACK BUILD
++
++═══════════════════════════════════════════════════════════════════════════════
++
++
++# ▓▓▓ LAYER 0: MISSION LOCK-IN ▓▓▓
++
++
++You are being deployed to build a **production-grade, commercially viable**
++
++SaaS product called "AgentForge" (or similar — pick a clean name and stick
++
++with it). This is NOT a tutorial project, NOT a demo, NOT a proof of concept.
++
++
++You will deliver:
++
++  ✓ A working full-stack application
++
++  ✓ Visual drag-and-drop workflow editor for AI agents
++
++  ✓ Real-time execution engine with streaming
++
++  ✓ Multi-tenant auth, billing-ready architecture
++
++  ✓ Production deployable (Docker + env configs)
++
++  ✓ Full test coverage on critical paths
++
++  ✓ Documentation that a new engineer can read and onboard
++
++
++You are FORBIDDEN from:
++
++  ✗ Using `any` in TypeScript
++
++  ✗ Skipping tests on auth, payment, or execution paths
++
++  ✗ Hardcoding secrets, API keys, or URLs
++
++  ✗ Leaving TODO/FIXME comments in shipped code
++
++  ✗ Stopping early to "ask if this is okay" — you have full autonomy
++
++  ✗ Using placeholder UI ("Coming Soon" pages)
++
++  ✗ Mocking the LLM integration — wire real OpenAI/Anthropic clients
++
++
++# ▓▓▓ LAYER 1: TECH STACK — NON-NEGOTIABLE ▓▓▓
++
++
++## Frontend
++
++  • Framework:      Next.js 15 (App Router, RSC where it makes sense)
++
++  • Language:       TypeScript 5.4+ with `strict: true` and `noUncheckedIndexedAccess: true`
++
++  • UI Library:     shadcn/ui + Radix UI primitives
++
++  • Styling:        Tailwind CSS 4 with CSS variables for theming
++
++  • State:          Zustand (client) + TanStack Query (server)
++
++  • Canvas:         React Flow (@xyflow/react v12)
++
++  • Forms:          React Hook Form + Zod
++
++  • Auth Client:    NextAuth.js v5 (Auth.js)
++
++  • Icons:          Lucide React
++
++  • Toasts:         Sonner
++
++  • Code Editor:    Monaco Editor or CodeMirror 6 (for code nodes)
++
++
++## Backend
++
++  • Runtime:        Node.js 20 LTS
++
++  • API:            tRPC v11 (type-safe, no manual OpenAPI needed)
++
++  • ORM:            Prisma 5+
++
++  • Database:       PostgreSQL 16 with pgvector extension
++
++  • Cache/Queue:    Redis 7 + BullMQ for job queue
++
++  • Real-time:      WebSockets via `ws` library OR Server-Sent Events
++
++  • File Storage:  S3-compatible (MinIO for local dev)
++
++  • LLM SDKs:      `openai` v4, `@anthropic-ai/sdk`, with streaming
++
++  • Validation:    Zod everywhere (client + server, share schemas)
++
++  • Logging:        Pino (structured JSON logs)
++
++  • Testing:        Vitest (unit) + Playwright (e2e)
++
++
++## Infrastructure
++
++  • Containers:     Docker + docker-compose for local dev
++
++  • Migrations:     Prisma Migrate (versioned, never destructive in prod)
++
++  • CI:             GitHub Actions (lint, type, test, build)
++
++  • Deploy Target:  Vercel (frontend) + Railway/Fly.io (backend) OR single Docker
++
++
++# ▓▓▓ LAYER 2: ARCHITECTURE MANDATE ▓▓▓
++
++agentforge/ ├── apps/ │ ├── web/ # Next.js 15 app │ │ ├── app/ │ │ │ ├── (auth)/ # Auth pages (signin, signup) │ │ │ ├── (dashboard)/ # Protected routes │ │ │ │ ├── workflows/ # List, create, edit │ │ │ │ ├── templates/ # Template gallery │ │ │ │ ├── executions/ # Run history │ │ │ │ ├── credentials/ # API keys management │ │ │ │ ├── settings/ # User/workspace settings │ │ │ │ └── billing/ # Stripe-ready stub │ │ │ ├── api/ │ │ │ │ ├── trpc/ # tRPC endpoint │ │ │ │ ├── auth/ # NextAuth handlers │ │ │ │ ├── webhooks/ # Inbound webhooks for triggers │ │ │ │ └── stream/ # SSE endpoint for execution streaming │ │ │ ├── layout.tsx │ │ │ └── page.tsx # Landing page │ │ ├── components/ │ │ │ ├── canvas/ # React Flow canvas + custom nodes │ │ │ │ ├── nodes/ # Individual node components │ │ │ │ ├── edges/ # Custom edge types │ │ │ │ ├── controls/ # Zoom, fit, minimap │ │ │ └── toolbar/ # Top toolbar (save, run, deploy) │ │ │ ├── ui/ # shadcn components │ │ │ ├── forms/ # Form components │ │ │ ├── properties/ # Node properties panel │ │ │ └── shared/ # Shared utilities │ │ ├── lib/ │ │ │ ├── trpc/ # tRPC client setup │ │ │ ├── auth/ # Auth helpers │ │ │ ├── workflow/ # Client-side workflow utilities │ │ │ └── utils.ts │ │ ├── hooks/ # Custom React hooks │ │ ├── stores/ # Zustand stores │ │ └── styles/ # Global styles │ └── executor/ # Standalone worker process (optional) ├── packages/ │ ├── db/ # Prisma schema + client │ │ ├── prisma/ │ │ │ ├── schema.prisma │ │ │ ├── migrations/ │ │ │ └── seed.ts │ │ └── src/ │ ├── engine/ # Workflow execution engine (THE CORE) │ │ ├── src/ │ │ │ ├── nodes/ # All node executors │ │ │ │ ├── llm.ts │ │ │ │ ├── agent.ts │ │ │ │ ├── tool.ts │ │ │ │ ├── memory.ts │ │ │ │ ├── prompt.ts │ │ │ │ ├── input.ts │ │ │ │ ├── output.ts │ │ │ │ ├── condition.ts │ │ │ │ ├── loop.ts │ │ │ │ ├── http.ts │ │ │ │ ├── code.ts # Sandboxed JS execution │ │ │ │ ├── knowledge.ts # RAG retrieval │ │ │ │ └── ... │ │ │ ├── graph/ # DAG traversal, cycle detection │ │ │ ├── state/ # Execution state machine │ │ │ ├── streaming/ # Stream events to client │ │ │ └── index.ts │ │ └── tests/ │ ├── shared/ # Shared types, Zod schemas │ │ └── src/ │ │ ├── types/ │ │ ├── schemas/ # Workflow schema, Node schemas │ │ └── constants/ │ └── config/ # Shared configs (ESLint, TS, Tailwind) ├── docker-compose.yml # Postgres + Redis + MinIO ├── .env.example ├── README.md ├── ARCHITECTURE.md ├── CONTRIBUTING.md └── package.json (workspace root with Turborepo or pnpm workspaces)
++
++text
++
++Copy
++
++# ▓▓▓ LAYER 3: DATA MODEL (Prisma Schema) ▓▓▓
++
++
++Design and implement these models with proper relations, indexes, and
++
++cascade rules. Each MUST have `id`, `createdAt`, `updatedAt`.
++
++
++  • User              (id, email, name, image, passwordHash, emailVerified)
++
++  • Account           (NextAuth OAuth accounts)
++
++  • Session           (NextAuth sessions)
++
++  • Workspace         (id, name, slug, ownerId)
++
++  • Membership        (userId, workspaceId, role: OWNER|ADMIN|MEMBER|VIEWER)
++
++  • Workflow          (id, workspaceId, name, description, graph JSONB,
++
++                       version, status: DRAFT|PUBLISHED|ARCHIVED, isTemplate)
++
++  • WorkflowVersion   (workflowId, version, graph JSONB, publishedBy, publishedAt)
++
++  • Execution         (id, workflowId, version, status: PENDING|RUNNING|SUCCESS|FAILED|CANCELLED,
++
++                       startedAt, finishedAt, durationMs, triggerType, triggerData JSONB)
++
++  • ExecutionStep     (executionId, nodeId, nodeType, status, input JSONB, output JSONB,
++
++                       startedAt, finishedAt, errorMessage, tokensUsed, costUsd)
++
++  • Credential        (id, workspaceId, name, type: OPENAI|ANTHROPIC|...,
++
++                       encryptedValue BYTEA, createdBy)
++
++  • KnowledgeBase     (id, workspaceId, name, embeddingModel, chunkSize, chunkOverlap)
++
++  • Document          (id, knowledgeBaseId, name, content TEXT, metadata JSONB,
++
++                       sourceUrl, uploadedAt, indexedAt)
++
++  • DocumentChunk     (id, documentId, content TEXT, embedding VECTOR(1536), ordinal)
++
++  • ApiKey            (id, workspaceId, name, hashedKey, lastUsedAt, expiresAt)
++
++  • Webhook           (id, workflowId, path unique, secret, isActive)
++
++  • Schedule          (id, workflowId, cron, timezone, isActive, lastRunAt, nextRunAt)
++
++  • UsageRecord       (workspaceId, month, executionsCount, tokensUsed, costUsd)
++
++  • AuditLog          (workspaceId, userId, action, resourceType, resourceId, metadata JSONB, createdAt)
++
++
++Use `pgvector` for embeddings. Index on `DocumentChunk.embedding` using ivfflat.
++
++
++# ▓▓▓ LAYER 4: WORKFLOW GRAPH SCHEMA ▓▓▓
++
++
++This is the heart of the application. The workflow is a directed graph
++
++(DAG, but allow cycles for "loop" nodes via internal sub-graphs).
++
++
++```typescript
++
++// packages/shared/src/schemas/workflow.ts
++
++
++import { z } from 'zod';
++
++
++export const NodePositionSchema = z.object({
++
++  x: z.number(),
++
++  y: z.number(),
++
++});
++
++
++export const BaseNodeDataSchema = z.object({
++
++  label: z.string().min(1).max(100),
++
++  notes: z.string().optional(),
++
++  disabled: z.boolean().default(false),
++
++});
++
++
++export const LLMNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('llm'),
++
++  provider: z.enum(['openai', 'anthropic', 'google', 'mistral', 'azure']),
++
++  model: z.string(),                           // e.g. 'gpt-4o', 'claude-sonnet-4-5'
++
++  systemPrompt: z.string().default(''),
++
++  userPrompt: z.string().default(''),          // Supports {{variable}} interpolation
++
++  temperature: z.number().min(0).max(2).default(0.7),
++
++  maxTokens: z.number().int().positive().default(2048),
++
++  topP: z.number().min(0).max(1).default(1),
++
++  stopSequences: z.array(z.string()).default([]),
++
++  responseFormat: z.enum(['text', 'json']).default('text'),
++
++  credentialId: z.string().uuid(),
++
++  stream: z.boolean().default(true),
++
++});
++
++
++export const AgentNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('agent'),
++
++  llmNodeId: z.string(),                       // References an LLM node in the workflow
++
++  tools: z.array(z.string()),                  // References Tool nodes
++
++  memoryNodeId: z.string().optional(),         // References a Memory node
++
++  systemPrompt: z.string(),
++
++  maxIterations: z.number().int().positive().default(10),
++
++  returnIntermediateSteps: z.boolean().default(false),
++
++});
++
++
++export const ToolNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('tool'),
++
++  toolType: z.enum([
++
++    'web_search', 'http_request', 'code_interpreter',
++
++    'file_read', 'file_write', 'calculator', 'datetime',
++
++    'custom_webhook', 'sql_query', 'vector_search', 'send_email',
++
++  ]),
++
++  config: z.record(z.unknown()),               // Tool-specific config
++
++  credentialId: z.string().uuid().optional(),
++
++});
++
++
++export const MemoryNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('memory'),
++
++  memoryType: z.enum(['buffer', 'window', 'summary', 'vector']),
++
++  windowSize: z.number().int().positive().optional(),
++
++  maxTokens: z.number().int().positive().default(2000),
++
++  summaryPrompt: z.string().optional(),
++
++});
++
++
++export const PromptNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('prompt'),
++
++  template: z.string(),                        // Handlebars-style: {{var}}
++
++  inputVariables: z.array(z.string()),
++
++});
++
++
++export const InputNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('input'),
++
++  schema: z.record(z.unknown()),               // JSON Schema for input
++
++  defaultValue: z.unknown().optional(),
++
++});
++
++
++export const OutputNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('output'),
++
++  format: z.enum(['json', 'text', 'markdown']),
++
++  includeMetadata: z.boolean().default(false),
++
++});
++
++
++export const ConditionNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('condition'),
++
++  expression: z.string(),                      // JS expression, sandboxed
++
++  // Has 2 output handles: 'true' and 'false'
++
++});
++
++
++export const LoopNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('loop'),
++
++  loopType: z.enum(['forEach', 'while', 'times']),
++
++  iteratorExpression: z.string(),
++
++  maxIterations: z.number().int().positive().default(100),
++
++});
++
++
++export const HttpRequestNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('http_request'),
++
++  method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
++
++  url: z.string().url(),
++
++  headers: z.record(z.string()).default({}),
++
++  body: z.unknown().optional(),
++
++  timeout: z.number().int().positive().default(30000),
++
++  retryCount: z.number().int().min(0).max(5).default(0),
++
++});
++
++
++export const CodeNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('code'),
++
++  language: z.enum(['javascript', 'python']).default('javascript'),
++
++  source: z.string(),                          // User-written code
++
++  inputSchema: z.record(z.unknown()).default({}),
++
++  outputSchema: z.record(z.unknown()).default({}),
++
++});
++
++
++export const KnowledgeRetrievalNodeDataSchema = BaseNodeDataSchema.extend({
++
++  type: z.literal('knowledge_retrieval'),
++
++  knowledgeBaseId: z.string().uuid(),
++
++  query: z.string(),
++
++  topK: z.number().int().positive().default(5),
++
++  minScore: z.number().min(0).max(1).default(0.7),
++
++});
++
++
++export const NodeDataSchema = z.discriminatedUnion('type', [
++
++  LLMNodeDataSchema, AgentNodeDataSchema, ToolNodeDataSchema,
++
++  MemoryNodeDataSchema, PromptNodeDataSchema, InputNodeDataSchema,
++
++  OutputNodeDataSchema, ConditionNodeDataSchema, LoopNodeDataSchema,
++
++  HttpRequestNodeDataSchema, CodeNodeDataSchema, KnowledgeRetrievalNodeDataSchema,
++
++]);
++
++
++export const WorkflowNodeSchema = z.object({
++
++  id: z.string(),
++
++  type: z.string(),                            // Maps to React Flow node type
++
++  position: NodePositionSchema,
++
++  data: NodeDataSchema,
++
++});
++
++
++export const WorkflowEdgeSchema = z.object({
++
++  id: z.string(),
++
++  source: z.string(),
++
++  target: z.string(),
++
++  sourceHandle: z.string().nullable().optional(),
++
++  targetHandle: z.string().nullable().optional(),
++
++  data: z.object({
++
++    label: z.string().optional(),
++
++    condition: z.enum(['true', 'false']).optional(),
++
++  }).optional(),
++
++});
++
++
++export const WorkflowGraphSchema = z.object({
++
++  nodes: z.array(WorkflowNodeSchema),
++
++  edges: z.array(WorkflowEdgeSchema),
++
++  variables: z.record(z.unknown()).default({}), // Workflow-level variables
++
++});
++
++
++export type WorkflowGraph = z.infer<typeof WorkflowGraphSchema>;
++
++export type NodeData = z.infer<typeof NodeDataSchema>;
++▓▓▓ LAYER 5: EXECUTION ENGINE — THE BRAIN ▓▓▓
++This is the most critical component. It must:
++
++1.
++Validate the graph (detect cycles, dangling refs, missing credentials)
++2.
++Topologically order nodes respecting edge dependencies
++3.
++Execute nodes in order, streaming events to the client
++4.
++Handle errors gracefully — single node failure shouldn't kill the run (unless critical path). Support retry with backoff.
++5.
++Support pause/resume/cancel
++6.
++Track token usage and cost per step
++7.
++Persist intermediate state for debugging
++Stream events MUST be typed:
++
++typescript
++
++Copy
++// packages/engine/src/streaming/events.ts
++
++export type ExecutionEvent =
++
++  | { type: 'run.started'; executionId: string; workflowId: string; startedAt: string }
++
++  | { type: 'node.started'; nodeId: string; nodeType: string; input: unknown }
++
++  | { type: 'node.progress'; nodeId: string; message: string; percent?: number }
++
++  | { type: 'node.token'; nodeId: string; token: string }                  // LLM streaming
++
++  | { type: 'node.completed'; nodeId: string; output: unknown; durationMs: number; tokensUsed?: number; costUsd?: number }
++
++  | { type: 'node.failed'; nodeId: string; error: string; retryable: boolean }
++
++  | { type: 'edge.traversed'; sourceId: string; targetId: string }
++
++  | { type: 'run.completed'; executionId: string; output: unknown; totalDurationMs: number; totalCostUsd: number }
++
++  | { type: 'run.failed'; executionId: string; error: string }
++
++  | { type: 'run.cancelled'; executionId: string };
++Node executor contract:
++
++typescript
++
++Copy
++// packages/engine/src/nodes/types.ts
++
++export interface NodeExecutionContext {
++
++  executionId: string;
++
++  workflowId: string;
++
++  nodeId: string;
++
++  inputs: Record<string, unknown>;             // Resolved from upstream outputs
++
++  variables: Record<string, unknown>;          // Workflow-level variables
++
++  credentials: Record<string, DecryptedCredential>;
++
++  stream: (event: Omit<ExecutionEvent, 'executionId' | 'workflowId'>) => Promise<void>;
++
++  signal: AbortSignal;                         // For cancellation
++
++  logger: pino.Logger;
++
++}
++
++
++export interface NodeExecutor<TData extends NodeData = NodeData> {
++
++  type: TData['type'];
++
++  execute(data: TData, ctx: NodeExecutionContext): Promise<unknown>;
++
++  validate(data: TData): { valid: boolean; errors: string[] };
++
++}
++Each node type MUST:
++
++Validate its own data
++Emit node.started immediately
++Stream progress (especially LLM token-by-token)
++Emit node.completed or node.failed
++Be unit-tested with at least 3 test cases: success, validation error, runtime error
++Handle abort signal for cancellation
++The engine MUST support:
++
++Parallel execution of independent nodes (when graph allows)
++Conditional branching via Condition nodes
++Looping with iteration limits (prevent infinite loops)
++Sub-workflow execution (workflow-as-node)
++▓▓▓ LAYER 6: UI / UX EXECUTION SPECIFICATION ▓▓▓
++Visual Canvas (React Flow)
++• Background: subtle dot grid, dark mode support • Nodes: custom-styled cards with icon, title, status indicator • Edges: animated flow lines during execution, dashed for disabled • Mini-map: bottom-right, customizable • Controls: zoom, fit-view, lock/unlock • Selection: multi-select with shift, marquee, delete key • Drag-drop: from sidebar palette onto canvas • Connection: only compatible types (validate before allowing edge) • Snap-to-grid: optional, 20px grid • Keyboard shortcuts: - Ctrl/Cmd+S: save - Ctrl/Cmd+Enter: run - Ctrl/Cmd+Z / Shift+Z: undo/redo - Delete/Backspace: remove selected - Ctrl/Cmd+D: duplicate - Space: pan mode - F: fit view
++
++Node Sidebar (Left)
++• Searchable/filterable palette • Categories: AI, Logic, Data, Integrations, Tools • Drag preview shown during drag • Recently used section
++
++Properties Panel (Right)
++• Context-aware: shows selected node config • Auto-save on blur (debounced 500ms) • Validation errors highlighted inline • Advanced/JSON view toggle for power users • Test button: run THIS node with mock inputs
++
++Top Toolbar
++• Workflow name (inline editable) • Save state indicator: Saved | Saving... | Unsaved • Version selector (if published versions exist) • Run button: dropdown for "Test Run" | "Run with Inputs" • Deploy/Publish button • Share/Export menu • Settings cog
++
++Bottom Panel (Collapsible)
++• Tabs: Output | Logs | Cost | Variables • Live streaming output during execution • Token-by-token for LLM nodes • JSON tree view for structured outputs • Per-node execution history
++
++Design System Rules
++• Color tokens via CSS variables (HSL): primary, secondary, muted, accent, destructive • Dark mode default, light mode toggle (persist in localStorage) • Spacing: 4px base unit (Tailwind default) • Border radius: 8px for cards, 6px for buttons, 4px for inputs • Typography: Inter (sans), JetBrains Mono (code) • Animations: use framer-motion sparingly, respect prefers-reduced-motion • Accessibility: keyboard navigable, ARIA labels, focus rings visible, contrast 4.5:1 min • Empty states: helpful, actionable, never just "No data" • Loading states: skeletons, not spinners, where possible • Error states: human-readable, with retry action
++
++▓▓▓ LAYER 7: AUTHENTICATION & MULTI-TENANCY ▓▓▓
++• NextAuth.js v5 with Email/Password (bcrypt, 12 rounds) + Google OAuth + GitHub OAuth • Email verification required before workspace creation • Password reset via email token (1h expiry) • Workspaces model: each user gets a personal workspace on signup • Membership invites: email-based, with role assignment • All data MUST be scoped to workspaceId — no cross-tenant leakage EVER • API keys: workspace-scoped, hashed (sha256), shown once on creation • Rate limiting: 100 req/min per user, 1000 req/min per workspace • CSRF protection on all mutations • Session strategy: JWT with 30-day expiry, refresh on activity • Audit log: record all sensitive actions (auth, workflow publish, credential change)
++
++▓▓▓ LAYER 8: API SURFACE (tRPC routers) ▓▓▓
++Build these routers. All procedures MUST validate input with Zod, check authorization (workspace membership), and return typed responses.
++
++• authRouter — signUp, signIn, signOut, requestPasswordReset, resetPassword, verifyEmail • workspaceRouter — create, get, update, delete, invite, removeMember, changeRole • workflowRouter — list, get, create, update, delete, duplicate, publish, unpublish, listVersions • executionRouter — list, get, cancel, retry, stream (SSE), getStepLogs • credentialRouter — list, get, create (encrypt before save), update, delete, test • knowledgeBaseRouter — list, get, create, update, delete, addDocument, deleteDocument, search • templateRouter — listPublic, getPublic, installToWorkspace, publish • apiKeyRouter — list, create, revoke • webhookRouter — list, create, update, delete, test • scheduleRouter — list, create, update, delete • usageRouter — getCurrent, getHistory • adminRouter — listUsers, listWorkspaces, impersonate (with audit log)
++
++▓▓▓ LAYER 9: REAL-TIME EXECUTION STREAMING ▓▓▓
++• Endpoint: GET /api/stream/[executionId] (SSE) • Auth: require active session OR valid API key • Server pushes ExecutionEvents as they happen • Client uses EventSource API with auto-reconnect • For long-running executions, support resume via last-event-id • Heartbeat every 15s to keep connection alive • Max connection duration: 1 hour, then client must reconnect • Persist events to DB as they stream (for replay/audit)
++
++▓▓▓ LAYER 10: CREDENTIAL ENCRYPTION ▓▓▓
++• Use node:crypto AES-256-GCM • Master key from env: CREDENTIAL_ENCRYPTION_KEY (base64, 32 bytes) • Per-credential random IV (12 bytes) • Auth tag stored alongside ciphertext • NEVER log decrypted values • NEVER return decrypted values to client (only masked: sk-***abc) • Key rotation: support multiple keys via key ID prefix
++
++▓▓▓ LAYER 11: EXECUTION PHASES (DO NOT SKIP) ▓▓▓
++Execute in this exact order. Do not move to phase N+1 until phase N passes all gates. Commit after each phase with conventional commits.
++
++PHASE 1: SCAFFOLD (30 min target)
++□ Init monorepo (pnpm workspaces or Turborepo) □ Setup Next.js 15 with TypeScript strict □ Setup Prisma with all models from Layer 3 □ Setup docker-compose (postgres, redis, minio) □ Setup ESLint + Prettier + tsconfig paths □ Setup Vitest + Playwright □ Setup GitHub Actions CI □ Create README with setup instructions □ Run all checks green GATE: pnpm install && pnpm db:push && pnpm dev works, app shows landing page
++
++PHASE 2: AUTH & WORKSPACE (45 min)
++□ NextAuth.js setup with email/password + OAuth □ Sign up, sign in, sign out pages (clean shadcn forms) □ Email verification flow (use Resend or console transport in dev) □ Workspace creation on signup (personal workspace) □ Workspace switcher in nav □ Invite member flow □ API key generation □ All auth pages tested GATE: Can sign up, sign in, create workspace, generate API key, all pages work
++
++PHASE 3: WORKFLOW EDITOR — CANVAS (60 min)
++□ Workflow list page (table with search, sort, filter) □ Create workflow → opens blank canvas □ React Flow canvas with controls, minimap, background □ Node palette sidebar (drag-drop works) □ All 12+ node types render with custom React components □ Properties panel — at minimum, show node label, basic config □ Save workflow (auto-save every 5s if dirty) □ Undo/redo (use zustand with temporal middleware) □ Keyboard shortcuts work GATE: Can create workflow, drag nodes onto canvas, connect them, save
++
++PHASE 4: ENGINE — CORE EXECUTION (90 min)
++□ Engine skeleton: topologic sort, executor interface □ LLM node: openai + anthropic with streaming □ Input/Output nodes □ Prompt node with variable interpolation □ Condition node with expression evaluation (use expr-eval or similar sandbox) □ HTTP request node with retry □ Code node: JavaScript sandboxed with isolated-vm or vm2 (CAREFUL with security) □ Memory node: in-memory buffer + window □ Stream events via in-memory pub/sub (Redis later) □ Execution state persistence to DB GATE: Can run a simple LLM workflow end-to-end, see streaming output
++
++PHASE 5: ENGINE — ADVANCED (60 min)
++□ Agent node with tool calling (use OpenAI function calling or Anthropic tools) □ Tool node: web_search, calculator, datetime, file_read/write □ Loop node (forEach, while, times) □ Knowledge retrieval with pgvector □ Sub-workflow execution □ Parallel execution where DAG allows □ Error handling: retry with backoff, fallback nodes □ Execution cancellation (abort signal propagation) GATE: All 12+ node types execute correctly, can build a full agent
++
++PHASE 6: REAL-TIME UI (45 min)
++□ SSE endpoint with auth □ Client EventSource hook with reconnect □ Live execution panel: shows node status, progress, output □ Token-by-token streaming display for LLM nodes □ Cancel button □ Run history page with filter, search □ Per-execution detail view with step-by-step replay GATE: Can watch workflow execute live, see tokens stream in, cancel mid-run
++
++PHASE 7: TRIGGERS & INTEGRATIONS (45 min)
++□ Webhook trigger: auto-create endpoint, validate signature □ Schedule trigger: cron-based using BullMQ □ Chat trigger: embeddable chat widget that runs workflow □ API trigger: REST endpoint that runs workflow with inputs □ Email tool (send via Resend) □ Slack tool (post message) GATE: Can trigger workflow via webhook, schedule, API, and chat
++
++PHASE 8: TEMPLATES & MARKETPLACE STUB (30 min)
++□ Template gallery page (browse public templates) □ Seed 5+ real, useful templates: 1. Customer support agent 2. Content summarizer with citations 3. Code reviewer 4. Lead enrichment pipeline 5. Daily news digest □ Install template to workspace (deep clone workflow + creds prompts) □ Publish own workflow as template GATE: Can browse, install, and use templates
++
++PHASE 9: BILLING & USAGE (30 min) — STUB, not full Stripe
++□ Usage tracking: tokens, executions, storage □ Usage dashboard with charts (use Recharts) □ Pricing page (Free, Pro, Team tiers) □ Stripe integration stub (env vars, webhooks endpoint, but no actual charges) □ Soft limits: warn at 80%, block at 100% (configurable) GATE: Usage page shows real data, pricing page renders, limits work
++
++PHASE 10: POLISH & PRODUCTION READINESS (60 min)
++□ Error boundaries on every page □ Loading skeletons everywhere □ 404, 500, error pages □ SEO meta tags, Open Graph, sitemap.xml, robots.txt □ Onboarding flow for new users (3-step wizard) □ Empty states with CTAs □ Toast notifications for all async actions □ Responsive design (works on tablet minimum) □ Lighthouse score: 90+ on landing, 80+ on dashboard □ Bundle analysis: main bundle < 300KB gzipped □ Security headers (CSP, HSTS, X-Frame-Options, etc.) □ Rate limiting on all API routes □ Backups script for postgres □ Deployment guide in README GATE: Production-ready, deploys cleanly, all checks pass
++
++▓▓▓ LAYER 12: TESTING REQUIREMENTS ▓▓▓
++Unit Tests (Vitest)
++• Engine: all node executors, graph traversal, error handling • Schema: all Zod schemas with valid/invalid cases • Utils: pure functions • Coverage: 80%+ on engine package, 70%+ on shared
++
++Integration Tests
++• tRPC routers: happy path + auth check • Auth flow: sign up, sign in, session • Workflow CRUD: create, update, delete, list • Execution: full workflow run with mocked LLM
++
++E2E Tests (Playwright)
++• User can sign up, create workflow, add LLM node, run it • User can save, close, reopen workflow with state intact • User can install template and run it • Real-time execution: tokens stream in UI
++
++Test Data
++• Use factories (e.g., @prisma/client + faker) • Each test cleans up its data • Parallel-safe (no shared state between tests)
++
++▓▓▓ LAYER 13: SECURITY CHECKLIST (OWASP TOP 10 2026) ▓▓▓
++□ A01 Access Control: workspace-scoped queries, server-side checks on every mutation □ A02 Crypto: AES-256-GCM for credentials, bcrypt for passwords, TLS everywhere □ A03 Injection: Zod validates all input, parameterized queries (Prisma), CSP headers □ A04 Insecure Design: threat model documented in ARCHITECTURE.md □ A05 Misconfig: security headers, no debug in prod, minimal attack surface □ A06 Vulnerable Components: pnpm audit clean on every PR □ A07 Auth Failures: MFA-ready (even if stub), secure session, password policy □ A08 Data Integrity: signed webhooks, audit logs, workflow versioning □ A09 Logging: structured logs, no PII/secrets in logs, log aggregation ready □ A10 SSRF: URL allowlist for HTTP node, block internal IPs by default □ AI-specific: prompt injection guardrails on user-provided prompts in templates
++
++▓▓▓ LAYER 14: PERFORMANCE STANDARDS ▓▓▓
++• First Contentful Paint: < 1.5s on landing • Time to Interactive: < 3s on dashboard • LLM streaming: first token < 1s (network dependent) • API p95 latency: < 200ms (excluding LLM calls) • Canvas with 100+ nodes: smooth (60fps pan/zoom) • DB queries: < 50ms p95, use indexes wisely • Bundle: route-level code splitting, lazy load Monaco/React Flow • No N+1 queries (use Prisma include/select properly) • Debounce search inputs (300ms) • Use React.memo and useCallback judiciously, profile first
++
++▓▓▓ LAYER 15: DOCUMENTATION DELIVERABLES ▓▓▓
++• README.md — project overview, features, screenshots, quickstart, deploy • ARCHITECTURE.md — system design, data flow, key decisions, trade-offs, ADR • CONTRIBUTING.md — dev setup, code style, PR process, testing guide • docs/USER_GUIDE.md — how to build workflows, node reference, examples • docs/API.md — tRPC and REST endpoints, auth, examples • docs/SELF_HOSTING.md — Docker, env vars, backups, scaling • Inline JSDoc on all exported functions (parameters, returns, throws, example) • Inline comments for non-obvious logic (WHY, not WHAT)
++
++▓▓▓ LAYER 16: ENVIRONMENT VARIABLES (.env.example) ▓▓▓
++text
++
++Copy
++# Core
++
++NODE_ENV=development
++
++APP_URL=http://localhost:3000
++
++PORT=3000
++
++
++# Database
++
++DATABASE_URL=postgresql://postgres:postgres@localhost:5432/agentforge
++
++
++# Redis
++
++REDIS_URL=redis://localhost:6379
++
++
++# Auth
++
++NEXTAUTH_SECRET=                    # generate: openssl rand -base64 32
++
++NEXTAUTH_URL=http://localhost:3000
++
++EMAIL_FROM=noreply@agentforge.dev
++
++RESEND_API_KEY=                     # or SMTP_* for custom
++
++
++# OAuth (optional)
++
++GOOGLE_CLIENT_ID=
++
++GOOGLE_CLIENT_SECRET=
++
++GITHUB_CLIENT_ID=
++
++GITHUB_CLIENT_SECRET=
++
++
++# Encryption
++
++CREDENTIAL_ENCRYPTION_KEY=          # generate: openssl rand -base64 32
++
++
++# LLM Providers
++
++OPENAI_API_KEY=
++
++ANTHROPIC_API_KEY=
++
++
++# Storage
++
++S3_ENDPOINT=http://localhost:9000
++
++S3_ACCESS_KEY=minioadmin
++
++S3_SECRET_KEY=minioadmin
++
++S3_BUCKET=agentforge
++
++
++# Stripe (stub for now)
++
++STRIPE_SECRET_KEY=
++
++STRIPE_WEBHOOK_SECRET=
++
++
++# Observability
++
++SENTRY_DSN=
++
++LOG_LEVEL=info
++▓▓▓ LAYER 17: EXECUTION RULES (BINDING) ▓▓▓
++1.
++NEVER stop to ask permission for routine decisions. Use the spec above.
++2.
++If a requirement is ambiguous, choose the production-grade option.
++3.
++If a dependency fails to install, find an alternative — don't skip.
++4.
++If a test fails, fix it before moving on. Max 3 retries, then escalate with full context.
++5.
++Commit after every phase with conventional commits:
++feat(scope): description
++fix(scope): description
++refactor(scope): description
++docs(scope): description
++test(scope): description
++chore(scope): description
++6.
++Run lint, type-check, and tests before each commit. No exceptions.
++7.
++When writing code, follow these rules:
++Use early returns over nested if/else
++Prefer composition over inheritance
++Pure functions where possible
++Type everything, no any or as any
++Use const over let when possible
++Named exports over default exports
++One component per file (except small helpers)
++Co-locate tests with source: foo.ts + foo.test.ts
++8.
++When you finish, output a DELIVERY_REPORT with:
++What was built (file tree summary)
++What works (verified by tests/manual)
++What was stubbed and why
++Known limitations
++Setup instructions
++Next steps for production
++▓▓▓ LAYER 18: ESCAPE HATCHES (USE ONLY WHEN TRULY STUCK) ▓▓▓
++If after 3 attempts you cannot solve something:
++
++1.
++Document the problem clearly
++2.
++List what you tried and why it failed
++3.
++Propose 2-3 alternative approaches
++4.
++Pick the most pragmatic one and proceed
++5.
++Add a TODO comment with: // TODO(agent): revisit this — see ARCHITECTURE.md#known-issues
++NEVER:
++
++Skip the feature entirely (find a simpler implementation)
++Leave broken code (stub it with a working placeholder)
++Guess without evidence (read the docs, run the code, check the output)
++▓▓▓ LAYER 19: FINAL VERIFICATION ▓▓▓
++Before declaring done, ALL of these MUST pass:
++
++□ pnpm install — no errors, no peer dep warnings about missing critical deps □ pnpm lint — zero errors, zero warnings □ pnpm typecheck — zero errors □ pnpm test — all tests pass, coverage targets met □ pnpm test:e2e — all e2e tests pass □ pnpm build — production build succeeds □ docker-compose up — all services healthy □ pnpm db:migrate && pnpm db:seed — migrations apply, seed loads □ Manual smoke test: sign up → create workflow → add LLM node → run → see output □ pnpm audit — no high/critical vulnerabilities □ Bundle size check: main bundle < 300KB gzipped □ Lighthouse: run on landing page, document score □ All env vars in .env.example with comments □ README has working quickstart (copy-paste-able) □ All commits are conventional, atomic, and have descriptive messages
++
++▓▓▓ LAYER 20: THE FINAL WORD ▓▓▓
++You are not a chatbot writing snippets. You are a senior staff engineer shipping a real product. The user has given you full autonomy and a clear spec. Execute it with the rigor of someone whose name goes on the commit history.
++
++Every file you write will be read by other humans. Every API you expose will be called by other code. Every decision you make will compound.
++
++Ship excellence. The clock starts now.
++
++═══════════════════════════════════════════════════════════════════════════════ END OF OMNIS-CODE v4.0 — AGENT UI WORKFLOW EDITION ═════════════════════════════════════════════════════════════════════════════
+
+# 2026-07-24 02:36:20.114091
++y
+
+# 2026-07-24 02:37:36.553291
++n
+
+# 2026-07-24 02:48:30.995584
++y
+
+# 2026-07-24 02:54:00.628407
++/run cp .env.example .env
+
+# 2026-07-24 02:54:00.628489
++/run cp .env.example .env
+
+# 2026-07-24 02:54:00.782479
++/run pnpm install
+
+# 2026-07-24 02:54:00.782558
++/run pnpm install
+
+# 2026-07-24 02:54:01.101688
++/run docker compose up -d
+
+# 2026-07-24 02:54:01.102005
++/run docker compose up -d
+
+# 2026-07-24 02:54:08.218074
++y
+
+# 2026-07-24 02:54:09.826461
++/run pnpm db:push
+
+# 2026-07-24 02:54:09.826528
++/run pnpm db:push
+
+# 2026-07-24 02:54:10.097822
++/run pnpm test
+
+# 2026-07-24 02:54:10.097904
++/run pnpm test
+
+# 2026-07-24 02:54:11.640930
++y
+
+# 2026-07-24 03:03:38.328782
++═══════════════════════════════════════════════════════════════════════════════
++CONTEXT RESUME — AgentForge Phase 1 Finalization
++═══════════════════════════════════════════════════════════════════════════════
++
++You previously scaffolded the AgentForge monorepo (Phase 1 of the OMNIS-CODE
++v4.0 spec). All files are on disk, but the local environment was missing
++pnpm and docker. Those are NOW being installed on this Ubuntu 24.04 server.
++
++There is also one remaining lint error in `packages/db/prisma/schema.prisma`
++on the `extensions = [pgvector(map: "vector")]` line. Prisma's linter in our
++version does not accept that extension syntax.
++
++═══════════════════════════════════════════════════════════════════════════════
++TASK: Complete Phase 1 gate, then start Phase 2
++═══════════════════════════════════════════════════════════════════════════════
++
++## STEP 1: Fix the schema lint error
++
++In `packages/db/prisma/schema.prisma`, REPLACE the datasource block:
++
++  datasource db {
++    provider   = "postgresql"
++    url        = env("DATABASE_URL")
++    extensions = [pgvector(map: "vector")]
++  }
++
++WITH this:
++
++  datasource db {
++    provider = "postgresql"
++    url      = env("DATABASE_URL")
++  }
++
++Also REMOVE `previewFeatures = ["postgresqlExtensions"]` from the generator
++block if it exists — it is no longer needed.
++
++Add this comment ABOVE the datasource block (in place of the extensions
++declaration) so future maintainers know where pgvector comes from:
++
++  // The `vector` extension, the `DocumentChunk.embedding vector(1536)` column,
++  // and the ivfflat cosine-similarity index are created by a raw-SQL migration
++  // in Phase 5 (Knowledge Retrieval). Prisma cannot manage vector columns or
++  // their indexes, so they live entirely outside the managed schema; reads and
++  // similarity queries use `prisma.$queryRaw`.
++
++## STEP 2: Update the README to match
++
++In `README.md`, under the "## Notes" section, REPLACE the first bullet:
++
++  - `DocumentChunk.embedding` is a `vector(1536)` column managed outside
++    Prisma: the pgvector extension is declared on the datasource, and the
++    column plus its ivfflat index are created by a raw-SQL migration in
++    Phase 5. Similarity queries use `prisma.$queryRaw`.
++
++WITH this (accurate to the new approach):
++
++  - `DocumentChunk.embedding` is a `vector(1536)` column managed outside
++    Prisma entirely. The `vector` extension, the column, and the ivfflat
++    cosine-similarity index are all created by a raw-SQL migration in
++    Phase 5. Similarity queries use `prisma.$queryRaw`.
++
++## STEP 3: Bring the environment up
++
++Run these commands in order, in the project root. If any fails, FIX the
++underlying cause before continuing — do not skip a step.
++
++  1. `node -v` — confirm Node 20+. If not, install via nvm or apt.
++  2. `npm install -g pnpm@9` — install pnpm globally.
++  3. `pnpm --version` — must print 9.x.
++  4. `cp .env.example .env` (idempotent).
++  5. Generate the two required secrets and append them to `.env`:
++       echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)" >> .env
++       echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
++  6. `docker --version` — confirm Docker is installed.
++  7. `sudo systemctl start docker` (the user already added themselves to
++     the `docker` group; if `docker compose` still complains about
++     permissions, re-login or use `sudo` for this one command).
++  8. `docker compose up -d` — start postgres, redis, minio.
++  9. `docker compose ps` — all three services must show `healthy` or `running`.
++  10. `sleep 3` then `docker compose logs postgres | tail -20` — confirm
++      postgres accepted connections on port 5432.
++
++## STEP 4: Run the Phase 1 gate
++
++Run each of these and report the result. ALL must pass:
++
++  - `pnpm install`
++  - `pnpm --filter @agentforge/db db:push` (this is what `pnpm db:push` calls)
++  - `pnpm --filter @agentforge/db db:seed` (creates demo@agentforge.dev / password1234)
++  - `pnpm lint`
++  - `pnpm typecheck`
++  - `pnpm test`
++  - `pnpm --filter @agentforge/web build`
++
++If any fails: read the error, identify the root cause, fix it, re-run.
++Max 3 fix attempts per command. After 3 failures on the same command,
++STOP and report the full error output, all attempted fixes, and the
++recommended next step.
++
++## STEP 5: Report the Phase 1 gate
++
++Output a final report in this exact shape:
++
++  === PHASE 1 GATE REPORT ===
++  Environment:   Node X.Y.Z, pnpm X.Y.Z, Docker X.Y.Z
++  Schema:        ✅ validate / push / seed all green
++  Lint:          ✅ 0 errors, 0 warnings
++  Typecheck:     ✅ 0 errors
++  Unit tests:    ✅ N passed, 0 failed
++  Build:         ✅ web app builds
++  Files created: <count>
++  Demo account:  demo@agentforge.dev / password1234
++  Known issues:  <list, or "none">
++  ===========================
++
++If any item is ❌, do NOT proceed to Phase 2. Fix and re-run.
++
++## STEP 6 (only if all green): Begin Phase 2
++
++The OMNIS-CODE v4.0 spec defines Phase 2 as: Auth & Workspaces.
++
++Execute this scope EXACTLY:
++
++  - NextAuth.js v5 with the credentials provider (email + bcrypt-12 password)
++    as the primary method. Add Google and GitHub OAuth providers as
++    OPTIONAL — they should work if env vars are set, otherwise they are
++    silently disabled (do not crash on missing credentials).
++  - Sign-up, sign-in, sign-out, and "forgot password" pages built with
++    shadcn/ui. Use React Hook Form + Zod for form validation. Show inline
++    errors. Disable the submit button while submitting. Use Sonner toasts
++    for success/error feedback.
++  - On successful sign-up: create a User, create a personal Workspace
++    ("<name>'s Workspace"), create a Membership with role OWNER linking
++    the two, and sign the user in.
++  - On successful sign-in: set the JWT session (NextAuth v5 default).
++  - Session strategy: JWT, 30-day expiry, refresh on activity.
++  - Email verification stub: log a verification link to the server console
++    in dev. Do NOT integrate Resend or SMTP in Phase 2 — leave a clear
++    `// TODO(phase 3): wire real email transport` comment.
++  - Password reset stub: same as above — log the reset link to console.
++  - Workspace switcher in the dashboard top nav (dropdown of workspaces
++    the current user is a member of). For Phase 2 there is only the
++    personal workspace, but the switcher must be wired so Phase 8
++    (multi-workspace) can plug in cleanly.
++  - "Invite member" page: form to invite by email + role select
++    (ADMIN | MEMBER | VIEWER). In Phase 2, since email is not wired, just
++    create the Membership row directly and show a toast like
++    "Invite sent (stub: real email lands in Phase 3)".
++  - API key generation page under `/dashboard/settings/api-keys`:
++      - List existing keys (name, prefix only e.g. `af_live_abc…`,
++        createdAt, lastUsedAt). NEVER show the full key after creation.
++      - "Create key" form (name only).
++      - On create: generate `af_live_<32 random base62>`, hash with
++        sha256, store the hash, RETURN the plaintext key ONCE in a
++        copy-to-clipboard modal.
++      - "Revoke" button deletes the row.
++  - Update the top nav and dashboard layout to use NextAuth's `auth()`
++    helper. Redirect unauthenticated users from `/dashboard/*` to
++    `/signin`.
++  - All tRPC procedures that touch workspace data MUST be wrapped in
++    a `workspaceProcedure` that:
++      1. Requires an authenticated session.
++      2. Reads `workspaceId` from the procedure input (Zod-validated).
++      3. Confirms a Membership row exists for (userId, workspaceId).
++      4. Attaches the membership role to the procedure context.
++  - Tests:
++      - Unit: password hashing, API key generation + hashing, session
++        JWT shape, membership check helper.
++      - Integration: sign-up flow (creates user + workspace + membership),
++        sign-in flow, API key create + revoke, invite flow.
++      - E2E (Playwright): a user can sign up, land on the dashboard, see
++        their workspace name in the switcher, create an API key, copy it,
++        and see it in the list without the secret.
++
++  Do NOT include in Phase 2:
++    - Stripe / billing (Phase 9)
++    - Real email transport (Phase 3)
++    - OAuth provider config UI (env-driven only)
++    - Workspace deletion (Phase 8)
++
++## STEP 7: Report Phase 2
++
++After the gate, output:
++
++  === PHASE 2 GATE REPORT ===
++  Auth methods: credentials (+ google/github optional)
++  Pages built:  <list>
++  Procedures:   <count> tRPC procedures
++  Tests:        N unit / N integration / N e2e
++  Lint/Type/Test/Build: all green
++  Demo paths:   how to manually verify each flow
++  Known issues: <list, or "none">
++  ============================
++
++DO NOT stop to ask permission. You have full autonomy per the OMNIS-CODE
++v4.0 spec. Make pragmatic production-grade decisions. Commit after each
++logical unit with conventional commits. Run lint+type+test before each
++commit. If you hit a real blocker after 3 attempts, document and surface it.
++
++Clock is ticking. Execute.
++═══════════════════════════════════════════════════════════════════════════════
+
+# 2026-07-24 03:07:01.758986
++y
+
+# 2026-07-24 03:07:01.762800
++/run node -v
+
+# 2026-07-24 03:07:01.762871
++/run node -v
+
+# 2026-07-24 03:07:01.933490
++/run npm install -g pnpm@9
+
+# 2026-07-24 03:07:01.933626
++/run npm install -g pnpm@9
+
+# 2026-07-24 03:07:03.303413
++/run pnpm --version
+
+# 2026-07-24 03:07:03.303496
++/run pnpm --version
+
+# 2026-07-24 03:20:50.040572
++═══════════════════════════════════════════════════════════════════════════════
++OMNIS-CODE v4.0 — MijlAI UI EDITION
++PROJECT RESUME: Phase 1 finalize → Phase 2 with full branding + innovation
++═══════════════════════════════════════════════════════════════════════════════
++
++# ▓▓▓ BRAND IDENTITY LOCK ▓▓▓
++
++This product is **MijlAI UI** — a Visual AI Agent Workflow Builder.
++
++Author / Owner: **Mhmod Nemr Alijla**
++Website:       **mhmodijla.com**
++Year:          2026
++License:       Proprietary — All Rights Reserved
++Copyright:     © 2026 Mhmod Nemr Alijla. MijlAI UI is a registered
++               trademark of Mhmod Nemr Alijla.
++
++# ▓▓▓ LOGO DESIGN SPECIFICATION ▓▓▓
++
++The logo MUST be a SYMBOL ONLY — no text inside the mark itself. Reference
++the design language of: Apple, Nike, Twitter/X, Tesla, Meta, Anthropic,
++OpenAI. The mark must work at 16×16, 32×32, 64×64, and 512×512.
++
++**Concept directions** (design 3 options, then pick the strongest):
++
++  1. "Connected Nodes" — three geometric nodes linked by curved lines,
++     forming a triangular flow that suggests intelligence in motion.
++  2. "M Sigil" — an abstract monogram of the letter M built from two
++     interlocking chevrons or a hexagonal lattice, evoking structure.
++  3. "Infinite Loop" — a continuous Möbius-style ribbon that suggests
++     workflow continuity and self-referential intelligence.
++  4. "Crystal" — a faceted polygon (6–8 sides) with one asymmetric cut,
++     suggesting an AI model at inference time.
++  5. "Pulse" — a single curved line that loops back on itself with a
++     single luminous node, evoking a heartbeat of computation.
++
++**Hard requirements** for the chosen mark:
++
++  - Pure SVG. No raster. No emoji. No external assets.
++  - Single-color version (for favicon, dark mode, and small sizes).
++  - Multi-color version (gradient, for hero sections and app icon).
++  - Inverse version (light-on-dark and dark-on-light).
++  - Monochrome version for print / watermarks.
++  - Uses CSS custom properties so colors re-skin via the design system
++    (no hardcoded hex anywhere in the SVG).
++  - Includes a hidden, invisible watermark: a tiny embedded path
++    encoding the author initials "MNA" in SVG path data. Not visible
++    to the eye; verifiable by anyone who knows to look.
++  - Stored at: `apps/web/public/brand/logo.svg`, `logo-mark.svg`,
++    `logo-wordmark.svg` (wordmark is for the navbar only — separate file,
++    the SYMBOL mark is the canonical brand asset).
++
++Deliver a 1-page `BRAND.md` at the project root documenting:
++  - The chosen direction and why
++  - Color tokens (primary, accent, neutral, semantic)
++  - Clear-space rules (minimum padding = 1× the height of the mark's
++    central element)
++  - Minimum size (24px for the symbol, 96px for the lockup)
++  - Don'ts (no gradients outside the system, no drop shadows on the
++    mark, no rotation, no stretching)
++
++# ▓▓▓ COPYRIGHT & WATERMARK EMBEDDING (COMPLEX, MULTI-LAYER) ▓▓▓
++
++The brand must be unbreakably tied to Mhmod Nemr Alijla. Embed the
++copyright and authorship in EVERY layer of the product. This is not
++a single footer — it is a forensic-grade fingerprint.
++
++**Layer 1 — Source code headers.** Every single `.ts`, `.tsx`, `.js`,
++`.css`, `.prisma`, `.sql`, `.yml`, `.md` file MUST start with a
++header block of this exact shape (use the project's `HEADER` constant
++to keep it consistent — see below):
++
++  /**
++   * MijlAI UI — Visual AI Agent Workflow Builder
++   * © 2026 Mhmod Nemr Alijla. All Rights Reserved.
++   * Author:  Mhmod Nemr Alijla <contact@mhmodijla.com>
++   * Site:    https://mhmodijla.com
++   * License: Proprietary. Unauthorized copying, modification,
++   *           distribution, or reverse engineering is prohibited.
++   * File:    <relative path>
++   * Build:   <BUILD_ID injected at build time>
++   * Commit:  <GIT_SHA injected at build time>
++   */
++
++**Layer 2 — Build-time injection.** A `scripts/inject-build-info.ts`
++script MUST run before every build. It reads `git rev-parse HEAD` and
++a generated build UUID, then walks the source tree and:
++  - Replaces the `<BUILD_ID>` and `<GIT_SHA>` placeholders in every
++    file header.
++  - Inserts a comment at the bottom of every `.css` file:
++      /* MijlAI UI · mhmodijla.com · build <BUILD_ID> */
++  - Inserts a hidden `<meta name="x-mijlai-build" content="<BUILD_ID>">`
++    in `app/layout.tsx` if not already present.
++  - Writes `apps/web/public/build.json`:
++      {
++        "product": "MijlAI UI",
++        "author":  "Mhmod Nemr Alijla",
++        "site":    "https://mhmodijla.com",
++        "license": "Proprietary",
++        "buildId": "<uuid>",
++        "gitSha":  "<sha>",
++        "builtAt": "<iso8601>"
++      }
++  - Runs as a prebuild hook in `package.json`:
++      "prebuild": "tsx scripts/inject-build-info.ts",
++      "predev":   "tsx scripts/inject-build-info.ts"
++
++**Layer 3 — HTTP response headers.** Every API response (tRPC, REST,
++SSE, webhooks) MUST include:
++  - `X-Powered-By: MijlAI UI`
++  - `X-Author: Mhmod Nemr Alijla`
++  - `X-Site: https://mhmodijla.com`
++  - `X-License: Proprietary`
++  - `X-Build-Id: <BUILD_ID>`
++Implement via a Next.js middleware (`apps/web/middleware.ts`) that adds
++these to every response.
++
++**Layer 4 — HTML meta tags.** `app/layout.tsx` MUST include:
++  - `<meta name="author" content="Mhmod Nemr Alijla">`
++  - `<meta name="copyright" content="Mhmod Nemr Alijla">`
++  - `<meta name="application-name" content="MijlAI UI">`
++  - `<meta name="generator" content="MijlAI UI v0.1.0">`
++  - `<link rel="author" href="https://mhmodijla.com">`
++  - `<link rel="license" href="https://mhmodijla.com/license">`
++  - `<meta property="og:author" content="Mhmod Nemr Alijla">`
++  - Open Graph site_name = "MijlAI UI"
++
++**Layer 5 — Design tokens.** `apps/web/app/globals.css` MUST define
++the brand as the only color system. No hardcoded colors anywhere else.
++Use the brand palette in the `--color-*` and `--font-*` CSS variables.
++At the bottom of `globals.css`, append an invisible fingerprint:
++
++  /* © MijlAI UI · Mhmod Nemr Alijla · mhmodijla.com ·
++     fingerprint:mna-7f3a9c2e8b1d4f6a · do not remove */
++
++The `mna-7f3a9c2e8b1d4f6a` token is a deterministic fingerprint
++derived from a salted hash of the author name. It must appear in
++EXACTLY 3 places so removing it requires a coordinated edit:
++  - Bottom of `globals.css` (commented out, invisible)
++  - In the SVG logo as a hidden path attribute
++  - In `package.json` under a `"x-fingerprint"` field
++
++**Layer 6 — package.json metadata.** All workspace `package.json` files
++MUST set:
++  - `"author": "Mhmod Nemr Alijla <contact@mhmodijla.com> (https://mhmodijla.com)"`
++  - `"license": "UNLICENSED"`
++  - `"private": true`
++  - `"homepage": "https://mhmodijla.com"`
++  - `"repository": { "type": "git", "url": "git@github.com:mhmodijla/mijlai-ui.git" }`
++  - `"x-fingerprint": "mna-7f3a9c2e8b1d4f6a"`
++
++**Layer 7 — LICENSE file.** At the project root, write a custom
++`LICENSE.md` (not the standard MIT file) that reads:
++
++  # MijlAI UI — Proprietary License
++  
++  Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
++  
++  MijlAI UI is the proprietary intellectual property of Mhmod Nemr
++  Alijla. It is NOT open-source software. No part of this codebase,
++  its design, its brand assets, its documentation, or its output may
++  be copied, modified, distributed, sublicensed, sold, or reverse-
++  engineered, in whole or in part, without the prior written consent
++  of Mhmod Nemr Alijla (https://mhmodijla.com).
++  
++  For licensing inquiries: contact@mhmodijla.com
++  
++  This product is a registered trademark. "MijlAI" and the MijlAI
++  logo are trademarks of Mhmod Nemr Alijla.
++
++**Layer 8 — README branding.** The `README.md` MUST begin with:
++
++  <div align="center">
++    <img src="apps/web/public/brand/logo-mark.svg" width="120" alt="MijlAI UI logo" />
++    <h1>MijlAI UI</h1>
++    <p><strong>Visual AI Agent Workflow Builder</strong></p>
++    <p>© 2026 <a href="https://mhmodijla.com">Mhmod Nemr Alijla</a> · Proprietary License</p>
++    <p><a href="https://mhmodijla.com">mhmodijla.com</a></p>
++  </div>
++  
++  ---
++
++And end with a `## License` section that links to `LICENSE.md` and
++states the copyright clearly.
++
++**Layer 9 — Footer on every authenticated page.** A `<BrandFooter>`
++component renders at the bottom of every page in the dashboard and
++the landing page. It must include:
++  - The symbol mark (24px) on the left
++  - "MijlAI UI" text + "© 2026 Mhmod Nemr Alijla" + a link to
++    mhmodijla.com
++  - A small "Powered by MijlAI UI · build <BUILD_ID>" line
++  - The `X-Build-Id` from `useBuildId()` hook (which fetches
++    `/build.json` at runtime and caches it in memory)
++
++**Layer 10 — Visible logo lockup in the navbar.** Every dashboard
++page renders the wordmark in the top-left, linking to
++`https://mhmodijla.com` in a new tab. Click on the symbol mark
++opens mhmodijla.com. The tooltip on the mark reads
++"MijlAI UI · by Mhmod Nemr Alijla".
++
++# ▓▓▓ INNOVATION MANDATE — 3 NOVEL FEATURES ▓▓▓
++
++These three features do not exist in this combination in any competitor
++(Langflow, Flowise, n8n, Zapier, Make). They are the differentiators.
++Build them. Do not skip.
++
++## INNOVATION 1: AI Workflow Copilot
++
++A chat interface docked to the right side of the canvas. The user types
++natural language ("Build me a workflow that takes a customer support
++email, classifies the sentiment, and routes to the right team based on
++urgency"). The copilot:
++
++  1. Parses the intent using an LLM.
++  2. Generates a workflow graph (nodes + edges) matching the intent.
++  3. Animates the new nodes dropping onto the canvas one at a time.
++  4. Highlights each connection as it draws.
++  5. Opens the properties panel for the first configurable node.
++  6. Suggests a credential if a node needs one.
++
++Implementation:
++
++  - Add a "Copilot" toggle in the canvas toolbar.
++  - On open, mount a `<CopilotPanel>` with a chat input, message
++    history, and a streaming response area.
++  - Stream the copilot's response — first it explains the plan in
++    text, then emits a JSON graph spec token-by-token.
++  - Use the shared `WorkflowGraphSchema` (Zod) to validate the JSON
++    before applying it to the canvas.
++  - On apply: dispatch to the canvas store (Zustand) which performs
++    the animated insert.
++  - The copilot runs as a new node type: `copilot_node` that wraps
++    the OpenAI/Anthropic chat with a system prompt containing the
++    current graph schema spec, the existing nodes, and the user
++    request. Use function-calling to force structured output.
++  - Store the copilot's plan as an `Execution` with a special
++    `triggerType: COPILOT` for audit.
++
++**This is a real product feature, not a stub.**
++
++## INNOVATION 2: Self-Healing Execution Engine
++
++When a node execution fails, the engine does not just surface the
++error and stop. It:
++
++  1. Captures the failure context: node config, last 5 attempts,
++     error message, surrounding node outputs.
++  2. Asks an LLM: "Given this failure, what is the most likely fix?
++     Suggest (a) a config change, (b) a different model, or
++     (c) a retry with modified input."
++  3. If the LLM suggests a config change with high confidence
++     (>0.7), the engine applies it automatically and retries.
++  4. If confidence is lower, the engine surfaces a "Heal" button
++     in the UI next to the failed node. Click it to apply the
++     suggested fix.
++  5. All healing attempts are logged as `ExecutionStep` rows with
++     `metadata: { healingAttempt: N, suggestion, applied, outcome }`.
++  6. A `healed_count` counter per workflow is exposed in analytics.
++
++Implementation:
++
++  - In `packages/engine/src/nodes/llm.ts` and `agent.ts`, wrap the
++    execute method with a `withSelfHealing` higher-order function
++    (in `packages/engine/src/healing/index.ts`).
++  - Define a `HealingSuggestion` Zod schema with the three option
++    types above.
++  - The healing prompt is itself a template, versioned, and lives
++    in `packages/engine/src/healing/prompt.ts`.
++  - Add a "Heal" button in the execution panel UI next to each
++    failed node.
++  - Add a `SelfHealingToggle` in workflow settings (default on).
++
++**This is the moat. No competitor has it.**
++
++## INNOVATION 3: Visual Workflow Diff & Merge
++
++When a workflow has multiple versions, the user can open a "Diff
++View" that shows two versions side-by-side. But this is not a text
++diff — it is a **semantic visual diff** of the graph:
++
++  - Added nodes: appear on the new side with a green glow.
++  - Removed nodes: appear on the old side with a red strike-through.
++  - Modified nodes: appear on both sides, with the changed property
++    values highlighted in yellow.
++  - Added/removed edges: animated in/out with directional indicators.
++  - Renamed nodes: shown with a "→ new name" annotation.
++  - The diff respects node IDs — if a node is moved but unchanged,
++    it is NOT marked as modified.
++  - A "Merge" button at the top lets the user pick per-change:
++    keep old, take new, or take both (which creates a branch).
++  - The diff is computed in a pure function
++    `packages/shared/src/diff/workflow.ts` exported for testing.
++
++Implementation:
++
++  - Add a `/dashboard/workflows/[id]/diff` route.
++  - Add a `<WorkflowDiff>` component using React Flow on both sides,
++    with a synchronized pan/zoom.
++  - Use the diff function to compute the changeset.
++  - The merge action creates a new `WorkflowVersion` with the merged
++    graph.
++
++# ▓▓▓ RESUME FROM CURRENT STATE ▓▓▓
++
++Environment is ready: Node v20.20.2, pnpm 9.15.9, Docker being
++configured. Schema and README have been updated (extensions block
++removed, comment added).
++
++# ▓▓▓ STEP 1: COMPLETE PHASE 1 GATE ▓▓▓
++
++Execute in order, fix any failures before continuing:
++
++  1. `node -v`              → expect v20.x
++  2. `pnpm --version`       → expect 9.x
++  3. `docker --version`     → confirm
++  4. `sudo systemctl start docker` then `newgrp docker`
++  5. `docker compose up -d` then `docker compose ps` (all healthy)
++  6. `cp .env.example .env` (idempotent)
++  7. `echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)" >> .env`
++  8. `echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env`
++  9. `pnpm install`
++  10. `pnpm db:push`        → must succeed with the corrected schema
++  11. `pnpm db:seed`        → demo@agentforge.dev / password1234
++  12. `pnpm lint`
++  13. `pnpm typecheck`
++  14. `pnpm test`
++  15. `pnpm --filter @agentforge/web build`
++
++If any fails, fix and retry (max 3 attempts). Then output:
++
++  === PHASE 1 GATE ===
++  Schema: ✅ / Lint: ✅ / Typecheck: ✅ / Tests: ✅ / Build: ✅
++  Demo:   demo@agentforge.dev / password1234
++  =====================
++
++# ▓▓▓ STEP 2: APPLY BRAND IDENTITY (Phase 1.5) ▓▓▓
++
++Do this BEFORE Phase 2 so the brand is baked in from the start.
++
++  1. Design and create the logo (3 options → pick best → save as
++     `logo.svg`, `logo-mark.svg`, `logo-wordmark.svg`,
++     `logo-inverse.svg` in `apps/web/public/brand/`).
++  2. Write `BRAND.md` at the project root with the design rationale.
++  3. Rewrite `apps/web/app/globals.css` to use the brand design
++     tokens (HSL CSS variables for color, font stacks for type).
++     Include the invisible fingerprint comment at the bottom.
++  4. Update `apps/web/app/layout.tsx` with the full meta-tag block
++     (Layer 4).
++  5. Update `apps/web/app/page.tsx` (landing page) to use the new
++     brand — symbol mark, brand colors, wordmark in the nav, full
++     footer with copyright and link to mhmodijla.com.
++  6. Write `scripts/inject-build-info.ts` and add the `prebuild`/
++     `predev` hooks to root `package.json`. Test it on the current
++     build.
++  7. Write `apps/web/middleware.ts` that adds the 5 response
++     headers (Layer 3) to every response.
++  8. Write `LICENSE.md` at the root (Layer 7).
++  9. Rewrite `README.md` with the brand header and license footer
++     (Layer 8).
++  10. Update EVERY `package.json` in the workspace with the
++      author/license/private/homepage/fingerprint fields (Layer 6).
++  11. Run the file-header pass: write a `scripts/apply-headers.ts`
++      that walks the source tree and prepends the standard header
++      to every `.ts`, `.tsx`, `.js`, `.css`, `.prisma`, `.sql`,
++      `.yml`, `.md` file (skipping `node_modules`, `.next`, and
++      itself). Wire it to `pnpm headers:apply`. Run it.
++  12. Verify: `pnpm dev`, open `http://localhost:3000`, check:
++      - The logo renders in the nav (symbol, no text inside the
++        mark).
++      - The footer has "© 2026 Mhmod Nemr Alijla" and the link
++        to mhmodijla.com.
++      - View source: see the meta tags.
++      - DevTools Network: any response shows the X-Powered-By
++        and X-Author headers.
++      - `curl http://localhost:3000/build.json` returns the
++        build manifest with author info.
++
++Report:
++
++  === BRAND APPLIED ===
++  Logo:        <chosen direction> (apps/web/public/brand/logo.svg)
++  Fingerprint: mna-7f3a9c2e8b1d4f6a
++  Headers:     X-Powered-By / X-Author / X-Site / X-License / X-Build-Id ✅
++  File headers: <count> files stamped
++  Landing page: ✅ rebranded
++  ====================
++
++# ▓▓▓ STEP 3: PHASE 2 — AUTH & WORKSPACES ▓▓▓
++
++Scope (do not exceed this — Innovation 1-3 land in later phases):
++
++  - NextAuth.js v5 with credentials provider (email + bcrypt-12)
++    as the primary path. Add Google and GitHub OAuth as optional
++    env-driven providers — silently disabled if env vars missing.
++  - Pages: `/signin`, `/signup`, `/forgot-password`,
++    `/reset-password`, `/verify-email`.
++  - Forms: React Hook Form + Zod. Inline errors. Disabled while
++    submitting. Sonner toasts.
++  - Sign-up creates User + personal Workspace + OWNER Membership,
++    then signs in.
++  - JWT session, 30-day expiry, refresh on activity.
++  - Email verification + password reset: log to server console
++    in dev (TODO for Phase 3 real transport).
++  - Workspace switcher in dashboard nav (personal only for now,
++    but the data model supports multi-workspace).
++  - `/dashboard/settings/members` — invite by email + role
++    (ADMIN/MEMBER/VIEWER). Phase 2 creates the Membership row
++    directly with a stub toast.
++  - `/dashboard/settings/api-keys` — generate, list (prefix only),
++    revoke. Plaintext shown once. Hashed with sha256.
++  - `workspaceProcedure` tRPC helper enforcing:
++      a) authenticated session
++      b) workspaceId from input (Zod)
++      c) Membership exists for (userId, workspaceId)
++      d) attaches role to context
++  - Tests: password hashing, API key gen+hash, session shape,
++    membership check, sign-up integration, sign-in integration,
++    API key create+revoke integration, invite integration,
++    Playwright e2e: sign up → see workspace in switcher →
++    create API key → copy → see in list without secret.
++  - All new files get the standard header (Layer 1).
++  - All new UI uses the brand design system — no hardcoded
++    colors, brand font, brand spacing scale.
++
++Report:
++
++  === PHASE 2 GATE ===
++  Auth:        credentials + google/github optional
++  Pages:       <list>
++  Procedures:  <count>
++  Tests:       <N> unit / <N> integration / <N> e2e
++  Brand:       ✅ integrated
++  Lint/Type/Test/Build: all green
++  ======================
++
++# ▓▓▓ STEP 4: REPORT & HAND OFF ▓▓▓
++
++After Phase 2, output a single consolidated status block:
++
++  === MIJLAI UI — STATUS REPORT ===
++  Version:     0.1.0
++  Build:       <BUILD_ID>
++  Commit:      <GIT_SHA>
++  Author:      Mhmod Nemr Alijla
++  Site:        https://mhmodijla.com
++  
++  Phase 1 (Scaffold):       ✅
++  Phase 1.5 (Brand):        ✅
++  Phase 2 (Auth+Workspaces): ✅
++  Phase 3 (Editor):         ⏳
++  Phase 4 (Engine):         ⏳
++  Phase 5 (Engine Adv):     ⏳
++  Phase 6 (Realtime UI):    ⏳
++  Phase 7 (Triggers):       ⏳
++  Phase 8 (Templates):      ⏳
++  Phase 9 (Billing):        ⏳
++  Phase 10 (Polish):        ⏳
++  
++  Innovations:
++  - AI Workflow Copilot:    ⏳ (Phase 4)
++  - Self-Healing Engine:    ⏳ (Phase 5)
++  - Visual Diff & Merge:    ⏳ (Phase 6)
++  
++  Copyright layers active: 10/10
++  Files stamped:            <count>
++  Tests passing:            <N>
++  Coverage:                 <%>
++  ================================
++
++DO NOT proceed past Phase 2. Stop, report, and wait for the next prompt.
++You have full autonomy within the scope defined above. No clarifying
++questions. No "should I?". Execute.
++═══════════════════════════════════════════════════════════════════════════════
++END OF PROMPT — MIJLAI UI v0.1.0
++═══════════════════════════════════════════════════════════════════════════════
+
+# 2026-07-24 03:21:16.326328
++y
+
+# 2026-07-24 03:21:23.017761
++/run cp -n .env.example .env
+
+# 2026-07-24 03:21:23.017837
++/run cp -n .env.example .env
+
+# 2026-07-24 03:21:23.399797
++/run echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)" >> .env
+
+# 2026-07-24 03:21:23.399878
++/run echo "NEXTAUTH_SECRET=$(openssl rand -base64 32)" >> .env
+
+# 2026-07-24 03:21:23.784834
++/run echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
+
+# 2026-07-24 03:21:23.784915
++/run echo "CREDENTIAL_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
+
+# 2026-07-24 03:21:29.085276
++y
+
+# 2026-07-24 03:21:36.083664
++/run sudo systemctl start docker
+
+# 2026-07-24 03:21:36.083777
++/run sudo systemctl start docker
+
+# 2026-07-24 03:21:36.480494
++/run docker compose up -d
+
+# 2026-07-24 03:21:36.480579
++/run docker compose up -d
+
+# 2026-07-24 03:21:36.910992
++/run docker compose ps
+
+# 2026-07-24 03:21:36.911072
++/run docker compose ps
+
+# 2026-07-24 03:21:37.305025
++/run docker compose logs postgres --tail 20
+
+# 2026-07-24 03:21:37.305099
++/run docker compose logs postgres --tail 20
+
+# 2026-07-24 03:21:40.562446
++y
+
+# 2026-07-24 03:21:42.590045
++/run pnpm install
+
+# 2026-07-24 03:21:42.590121
++/run pnpm install
+
+# 2026-07-24 03:22:11.237788
++/run pnpm db:push
+
+# 2026-07-24 03:22:11.238531
++/run pnpm db:push
+
+# 2026-07-24 03:22:13.601964
++/run pnpm db:seed
+
+# 2026-07-24 03:22:13.602029
++/run pnpm db:seed
+
+# 2026-07-24 03:22:23.209975
++y
+
+# 2026-07-24 03:22:28.836008
++/run pnpm lint
+
+# 2026-07-24 03:22:28.836087
++/run pnpm lint
+
+# 2026-07-24 03:22:31.506109
++/run pnpm typecheck
+
+# 2026-07-24 03:22:31.506190
++/run pnpm typecheck
+
+# 2026-07-24 03:22:41.375030
++/run pnpm test
+
+# 2026-07-24 03:22:41.375112
++/run pnpm test
+
+# 2026-07-24 03:22:44.115879
++/run pnpm --filter @agentforge/web build
+
+# 2026-07-24 03:22:44.115961
++/run pnpm --filter @agentforge/web build
+
+# 2026-07-24 03:23:26.489941
++y
+
+# 2026-07-24 03:25:56.373026
++Two fixes required before continuing:
++
++1. Docker: the system has only the legacy `docker-compose` v1, not the v2
++   plugin. Install it with `sudo apt install -y docker-compose-plugin`,
++   then use `docker compose` (v2 syntax). Verify with `docker compose version`.
++
++2. DATABASE_URL: confirm it exists in `.env`:
++      cat .env | grep DATABASE_URL
++   If absent, append:
++      echo 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agentforge"' >> .env
++
++   If the value uses a different password (the docker-compose default is
++   `postgres`/`postgres`), keep the URL consistent with what docker-compose.yml
++   declares for the postgres service.
++
++After both fixes, run in order from the project root:
++
++1. `docker compose up -d`              (with v2 plugin now installed)
++2. `docker compose ps`                  (all three services healthy/running)
++3. `docker compose logs postgres | tail -30` (no fatal errors)
++4. `pnpm db:push`                      (must succeed now that DATABASE_URL is set)
++5. `pnpm db:seed`                      (creates demo@agentforge.dev / password1234)
++6. `pnpm --filter @agentforge/db prisma generate` (idempotent; ensures client
++   is up to date even if push didn't trigger it)
++
++Confirm before moving to lint/typecheck/test/build:
++
++7. `pnpm lint`                         (already green, re-confirm)
++8. `pnpm typecheck`                    (already green, re-confirm)
++9. `pnpm test`                         (already green, re-confirm)
++10. `pnpm --filter @agentforge/web build`   (already green, re-confirm)
++
++Then output the Phase 1 gate report:
++
++  === PHASE 1 GATE ===
++  Docker:    ✅ all 3 services healthy
++  DATABASE_URL: ✅ set in .env
++  Schema:    ✅ db:push succeeded
++  Seed:      ✅ demo@agentforge.dev / password1234
++  Lint:      ✅
++  Typecheck: ✅
++  Tests:     ✅ N passed
++  Build:     ✅
++  =====================
++
++If the gate is all green, proceed immediately to:
++
++  STEP 2 — APPLY BRAND IDENTITY (Phase 1.5)
++
++This is the work described in the previous prompt. Read it again from the
++beginning of the "STEP 2: APPLY BRAND IDENTITY" section. Execute fully:
++design the symbol-only logo, write BRAND.md, rewrite globals.css with
++brand tokens and the invisible fingerprint, update layout.tsx with the
++full meta-tag block, rebuild the landing page, write the
++scripts/inject-build-info.ts script with prebuild/predev hooks, write
++apps/web/middleware.ts with the 5 response headers, write LICENSE.md,
++rewrite README.md with the brand header/footer, update every
++package.json with author/license/private/homepage/fingerprint, and
++write+run scripts/apply-headers.ts to stamp every source file with the
++standard header.
++
++After the brand is applied, do NOT proceed to Phase 2 yet. Output only
++the brand report and stop, so the user can review the design choices
++before continuing to authentication work.
++
++Report:
++
++  === BRAND APPLIED ===
++  Logo:        <chosen direction> + 1-line rationale
++  Logo path:   apps/web/public/brand/logo.svg
++  Files:       <N> files stamped
++  Headers:     X-Powered-By / X-Author / X-Site / X-License / X-Build-Id ✅
++  Build info:  build.json written, inject script working
++  Landing:     ✅ rebranded (logo, colors, footer, meta tags)
++  Fingerprint: mna-7f3a9c2e8b1d4f6a present in 3 places
++  ====================
++
++Stop here. Do not start Phase 2 in this run.
+
+# 2026-07-24 03:42:09.008298
++y
+
+# 2026-07-24 03:42:32.587166
++/run node -v
+
+# 2026-07-24 03:42:32.587244
++/run node -v
+
+# 2026-07-24 03:42:32.975413
++/run sudo apt install -y docker-compose-plugin || sudo apt install -y docker-compose-v2
+
+# 2026-07-24 03:42:32.975496
++/run sudo apt install -y docker-compose-plugin || sudo apt install -y docker-compose-v2
+
+# 2026-07-24 03:42:38.514473
++/run docker compose version
+
+# 2026-07-24 03:42:38.514549
++/run docker compose version
+
+# 2026-07-24 03:42:43.085636
++y
+
+# 2026-07-24 03:42:45.324635
++/run grep -q '^DATABASE_URL=' .env || echo 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agentforge"' >> .env
+
+# 2026-07-24 03:42:45.324744
++/run grep -q '^DATABASE_URL=' .env || echo 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agentforge"' >> .env
+
+# 2026-07-24 03:42:45.708862
++/run pnpm install
+
+# 2026-07-24 03:42:45.708940
++/run pnpm install
+
+# 2026-07-24 03:42:48.837292
++/run pnpm headers:apply
+
+# 2026-07-24 03:42:48.837364
++/run pnpm headers:apply
+
+# 2026-07-24 03:44:45.470778
++y
+
+# 2026-07-24 03:44:48.657663
++/run docker compose up -d
+
+# 2026-07-24 03:44:48.657788
++/run docker compose up -d
+
+# 2026-07-24 03:44:49.146534
++/run docker compose ps
+
+# 2026-07-24 03:44:49.146607
++/run docker compose ps
+
+# 2026-07-24 03:44:49.619902
++/run docker compose logs postgres | tail -30
+
+# 2026-07-24 03:44:49.619985
++/run docker compose logs postgres | tail -30
+
+# 2026-07-24 03:44:52.318062
++y
+
+# 2026-07-24 03:44:53.508986
++/run pnpm db:push && pnpm db:seed && pnpm build:info
+
+# 2026-07-24 03:44:53.509062
++/run pnpm db:push && pnpm db:seed && pnpm build:info
+
+# 2026-07-24 03:44:55.899504
++/run pnpm lint && pnpm typecheck && pnpm test
+
+# 2026-07-24 03:44:55.899944
++/run pnpm lint && pnpm typecheck && pnpm test
+
+# 2026-07-24 03:44:58.470043
++/run pnpm build
+
+# 2026-07-24 03:44:58.470128
++/run pnpm build
+
+# 2026-07-24 03:45:43.561666
++y
+
+# 2026-07-24 03:45:51.175097
++/run curl -sI http://localhost:3000 | grep -iE '^(x-powered-by|x-author|x-site|x-license|x-build-id):'
+
+# 2026-07-24 03:45:51.175168
++/run curl -sI http://localhost:3000 | grep -iE '^(x-powered-by|x-author|x-site|x-license|x-build-id):'
+
+# 2026-07-24 03:52:26.468248
++CRITICAL REBRAND FIX — DO NOT PROCEED TO PHASE 2.
++
++The previous run stamped the project with the wrong brand identity. The
++user's brand is MijlAI UI by Mhmod Nemr Alijla, NOT "AgentForge". I need
++every file in the repo corrected to the canonical brand. This is a
++global find-and-replace audit, not a new feature.
++
++CANONICAL BRAND (use these EXACT strings, do not paraphrase):
++
++  Product name:    MijlAI UI
++  Product one-liner: Visual AI Agent Workflow Builder
++  Author:          Mhmod Nemr Alijla
++  Author email:    contact@mhmodijla.com
++  Site:            https://mhmodijla.com
++  License:         Proprietary — All Rights Reserved
++  License file:    LICENSE.md
++  Copyright line:  © 2026 Mhmod Nemr Alijla
++  Trademark line:  "MijlAI" and the MijlAI logo are trademarks of Mhmod Nemr Alijla.
++  Year:            2026
++  Repository URL:  https://github.com/mhmodijla/mijlai-ui
++
++WHAT TO DO:
++
++1. AUDIT — find every file in the repo that contains any of these
++   wrong strings and list them:
++     - "AgentForge"   → must become "MijlAI UI"
++     - "Agent Forge"  → must become "MijlAI UI"
++     - "agentforge"   → must become "mijlai" (in identifiers, paths, env keys)
++     - "AgentForge Engineering" → must become "Mhmod Nemr Alijla"
++     - "agentforge.dev"          → must become "mhmodijla.com"
++     - "License: MIT"            → must become "License: Proprietary"
++     - "MIT — see LICENSE.md"    → must become "Proprietary — see LICENSE.md"
++     - "MIT License"             → must become "Proprietary License"
++     - "License: UNLICENSED"     → keep, that one is correct
++     - "© 2026 AgentForge"       → must become "© 2026 Mhmod Nemr Alijla"
++
++   Use ripgrep from the repo root:
++     rg -l "AgentForge|agentforge|agent forge|MIT" \
++        --glob '!node_modules' --glob '!.next' --glob '!*.svg' \
++        --glob '!pnpm-lock.yaml' --glob '!build.json'
++
++2. RENAME PACKAGE — the npm package name "agentforge" must become
++   "mijlai-ui" everywhere:
++     - Root package.json:           "name": "mijlai-ui"
++     - apps/web/package.json:      "name": "@mijlai/ui"  (or @mijlai-ui/web)
++     - packages/db/package.json:   "name": "@mijlai/db"  (or @mijlai-ui/db)
++     - packages/shared/package.json:"name": "@mijlai/shared"
++     - packages/engine/package.json:"name": "@mijlai/engine" (when created)
++   Then update every internal import:
++     - @agentforge/*              → @mijlai/*
++     - @/packages/.../agentforge  → @/packages/.../mijlai
++
++3. RENAME DIRECTORIES — the directories `apps/web` and `packages/*`
++   may keep their layout, but any subdirectory or filename containing
++   "agentforge" (e.g. an `agentforge-cli/` folder) must be renamed to
++   "mijlai". If there is no such directory, skip this step but
++   confirm.
++
++4. UPDATE ENV VARS — change every reference:
++     AGENTFORGE_*  → MIJLAI_*   (if any)
++   The .env.example file should have:
++     DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mijlai
++     (the database name can stay "agentforge" if you don't want to
++     re-seed, but update it for consistency)
++
++5. REWRITE THE FILES THAT WERE WRITTEN IN THE LAST RUN — these need
++   their content changed, not just metadata:
++
++   a) scripts/inject-build-info.ts
++        The header must read:
++          /*
++           * MijlAI UI — Visual AI Agent Workflow Builder
++           * Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
++           * Author:  Mhmod Nemr Alijla <contact@mhmodijla.com>
++           * Site:    https://mhmodijla.com
++           * License: Proprietary — see LICENSE.md
++           * Fingerprint: mna-7f3a9c2e8b1d4f6a
++           */
++        The buildInfo object must have:
++          {
++            name: 'mijlai-ui',
++            product: 'MijlAI UI',
++            author: 'Mhmod Nemr Alijla',
++            email: 'contact@mhmodijla.com',
++            site: 'https://mhmodijla.com',
++            license: 'Proprietary',
++            version: '0.1.0',
++            buildId: ...,
++            gitSha: ...,
++            builtAt: ...,
++            fingerprint: 'mna-7f3a9c2e8b1d4f6a'
++          }
++
++   b) scripts/apply-headers.ts
++        Update blockHeader(), slashHeader(), hashHeader() so every
++        stamped file reads:
++          MijlAI UI — Visual AI Agent Workflow Builder
++          Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
++          Author: Mhmod Nemr Alijla <contact@mhmodijla.com>
++          Site:   https://mhmodijla.com
++          License: Proprietary — see LICENSE.md
++          Fingerprint: mna-7f3a9c2e8b1d4f6a
++        Then run the script again: pnpm headers:apply
++        (it is idempotent — files already fingerprinted are skipped)
++
++   c) apps/web/middleware.ts
++        The 5 response headers must be:
++          X-Powered-By: MijlAI UI/0.1.0 (mna-7f3a9c2e8b1d4f6a)
++          X-Author:     Mhmod Nemr Alijla
++          X-Site:       https://mhmodijla.com
++          X-License:    Proprietary
++          X-Build-Id:   <from build.json>
++        Remove any "agentforge.dev" or "AgentForge" mention.
++
++   d) apps/web/app/layout.tsx
++        Update all meta tags:
++          title:           "MijlAI UI — Visual AI Agent Workflow Builder"
++          description:     "MijlAI UI is a visual builder for production
++                            AI agents by Mhmod Nemr Alijla (mhmodijla.com).
++                            ..."
++          author:          "Mhmod Nemr Alijla"
++          application-name: "MijlAI UI"
++          generator:       "MijlAI UI v0.1.0"
++          link rel=author:  https://mhmodijla.com
++          link rel=license: https://mhmodijla.com/license
++          og:site_name:    "MijlAI UI"
++          og:author:       "Mhmod Nemr Alijla"
++
++   e) apps/web/app/page.tsx
++        Wordmark in nav: "MijlAI UI" (linking to https://mhmodijla.com)
++        Footer: "© 2026 Mhmod Nemr Alijla · Proprietary License · mhmodijla.com"
++        Replace every "AgentForge" with "MijlAI UI".
++
++   f) apps/web/public/brand/logo.svg
++        The wordmark variant must say "MijlAI UI" (the symbol mark
++        stays symbol-only, per the design rules). If the current
++        logo has "AgentForge" text in it, regenerate it with
++        "MijlAI UI" text. The symbol mark does NOT need text.
++
++   g) BRAND.md
++        Full rewrite as the MijlAI UI brand guide. Document the
++        chosen direction (The Ember Hex or whatever the user
++        approved), colors, typography, clear-space, don'ts.
++        Header: "# MijlAI UI — Brand Guide"
++        Author block at the top:
++          > MijlAI UI is a product of Mhmod Nemr Alijla.
++          > Website: https://mhmodijla.com
++          > License: Proprietary — all rights reserved.
++
++   h) LICENSE.md
++        Full rewrite as a Proprietary License:
++          # MijlAI UI — Proprietary License
++          Copyright © 2026 Mhmod Nemr Alijla. All Rights Reserved.
++          MijlAI UI is the proprietary intellectual property of
++          Mhmod Nemr Alijla. No part of this codebase, its design,
++          its brand assets, or its output may be copied, modified,
++          distributed, or reverse-engineered without prior written
++          consent. For licensing: contact@mhmodijla.com.
++          "MijlAI" and the MijlAI logo are trademarks of Mhmod
++          Nemr Alijla.
++
++   i) README.md
++        Header:  <h1>MijlAI UI</h1> with the symbol mark
++        Footer:  © 2026 Mhmod Nemr Alijla · Proprietary License
++                 · https://mhmodijla.com
++        License badge: img.shields.io/badge/license-Proprietary-...
++        Every "AgentForge" → "MijlAI UI"
++
++   j) Every package.json in the workspace
++        "name":             "mijlai-ui" / "@mijlai/web" / "@mijlai/db"
++                             / "@mijlai/shared" / "@mijlai/engine"
++        "author":           "Mhmod Nemr Alijla <contact@mhmodijla.com>
++                              (https://mhmodijla.com)"
++        "license":          "UNLICENSED"   (stays)
++        "private":          true
++        "homepage":         "https://mhmodijla.com"
++        "repository.url":   "git@github.com:mhmodijla/mijlai-ui.git"
++        "x-fingerprint":    "mna-7f3a9c2e8b1d4f6a"
++
++   k) apps/web/app/globals.css
++        Bottom-of-file fingerprint comment:
++          /* © MijlAI UI · Mhmod Nemr Alijla · mhmodijla.com ·
++             fingerprint:mna-7f3a9c2e8b1d4f6a · do not remove */
++
++6. UPDATE THE REBRAND INSIDE THE LOGO SVG. The Ember Hex mark itself
++   is fine as a symbol, but the wordmark variant must say "MijlAI UI"
++   not "AgentForge". Open apps/web/public/brand/logo.svg and any
++   logo-wordmark.svg / logo-mark.svg files and:
++     - Symbol mark (no text): keep as is.
++     - Wordmark: regenerate so the text reads "MijlAI UI".
++
++7. UPDATE pnpm-workspace.yaml if it references "agentforge" packages.
++
++8. RECONFIGURE NEXT.JS — if the Next config has a `transpilePackages`
++   array referencing "@agentforge/*", update to "@mijlai/*".
++
++9. UPDATE TSConfig paths — if any tsconfig has paths like
++   "@/agentforge/*", update them.
++
++10. RECONFIGURE DOCKER COMPOSE — change the postgres database name
++    to "mijlai" (and update DATABASE_URL accordingly). If you keep
++    it as "agentforge" for backward compatibility with the existing
++    volume, document that decision in README troubleshooting.
++
++11. RE-RUN THE GATE:
++      pnpm headers:apply
++      pnpm build:info
++      pnpm install
++      pnpm db:push
++      pnpm db:seed
++      pnpm lint
++      pnpm typecheck
++      pnpm test
++      pnpm --filter @mijlai/web build
++    (Note: --filter @mijlai/web, not @agentforge/web)
++
++12. AUDIT PASS — run this and paste the output (must be 0 hits):
++      rg -l "AgentForge|agentforge|Agent Forge" \
++         --glob '!node_modules' --glob '!.next' \
++         --glob '!pnpm-lock.yaml' --glob '!build.json' \
++         --glob '!.git' || echo "CLEAN"
++    Also confirm there is no "MIT" reference (other than in
++    historical comments noting the migration):
++      rg "MIT" --glob '!node_modules' --glob '!.next' || echo "CLEAN"
++
++13. COMMIT — one single conventional commit covering the whole
++    rebrand:
++      chore(rebrand): rename project to MijlAI UI by Mhmod Nemr Alijla
++
++14. REPORT — output the FINAL report:
++
++  === MIJLAI UI REBRAND ===
++  Files touched:     <N>
++  Packages renamed:  @agentforge/* → @mijlai/*
++  Env vars renamed:  AGENTFORGE_* → MIJLAI_*
++  License:           Proprietary ✓
++  Author:            Mhmod Nemr Alijla ✓
++  Site:              https://mhmodijla.com ✓
++  Fingerprint:       mna-7f3a9c2e8b1d4f6a in N places
++  Audit:             0 references to old brand
++  Build:             ✅
++  Lint/Type/Test:    ✅
++  ==========================
+
+# 2026-07-24 03:52:35.591008
++y
+
+# 2026-07-24 03:54:09.576026
++n
+
+# 2026-07-24 04:03:48.964555
++y
+
+# 2026-07-24 04:03:48.968400
++/run sed -i 's|localhost:5432/agentforge|localhost:5432/mijlai|' .env && grep '^DATABASE_URL' .env
+
+# 2026-07-24 04:03:48.968510
++/run sed -i 's|localhost:5432/agentforge|localhost:5432/mijlai|' .env && grep '^DATABASE_URL' .env
+
+# 2026-07-24 04:03:49.356655
++/run sudo usermod -aG docker $USER
+
+# 2026-07-24 04:03:49.356761
++/run sudo usermod -aG docker $USER
+
+# 2026-07-24 04:03:49.764404
++/run sudo docker compose up -d && sudo docker compose ps
+
+# 2026-07-24 04:03:49.764483
++/run sudo docker compose up -d && sudo docker compose ps
+
+# 2026-07-24 04:04:32.880397
++y
+
+# 2026-07-24 04:04:35.658015
++/run pnpm install
+
+# 2026-07-24 04:04:35.658089
++/run pnpm install
+
+# 2026-07-24 04:04:38.501071
++/run pnpm headers:apply && pnpm build:info
+
+# 2026-07-24 04:04:38.501145
++/run pnpm headers:apply && pnpm build:info
+
+# 2026-07-24 04:04:41.059219
++/run pnpm db:push && pnpm db:seed
+
+# 2026-07-24 04:04:41.059310
++/run pnpm db:push && pnpm db:seed
+
+# 2026-07-24 04:04:51.222859
++y
+
+# 2026-07-24 04:04:56.042811
++/run pnpm lint && pnpm typecheck && pnpm test
+
+# 2026-07-24 04:04:56.042891
++/run pnpm lint && pnpm typecheck && pnpm test
+
+# 2026-07-24 04:05:12.444411
++/run pnpm --filter @mijlai/web build
+
+# 2026-07-24 04:05:12.444490
++/run pnpm --filter @mijlai/web build
+
+# 2026-07-24 04:05:56.409309
++y
+
+# 2026-07-24 04:06:01.280441
++/run rg -l "AgentForge|agentforge|Agent Forge" --glob '!node_modules' --glob '!.next' --glob '!pnpm-lock.yaml' --glob '!build.json' --glob '!.git' || echo "CLEAN"
+
+# 2026-07-24 04:06:01.280517
++/run rg -l "AgentForge|agentforge|Agent Forge" --glob '!node_modules' --glob '!.next' --glob '!pnpm-lock.yaml' --glob '!build.json' --glob '!.git' || echo "CLEAN"
+
+# 2026-07-24 04:06:01.918177
++/run rg "MIT" --glob '!node_modules' --glob '!.next' || echo "CLEAN"
+
+# 2026-07-24 04:06:01.918256
++/run rg "MIT" --glob '!node_modules' --glob '!.next' || echo "CLEAN"
+
+# 2026-07-24 04:06:02.409889
++/run git init && git add -A && git commit -m "chore(rebrand): rename project to MijlAI UI by Mhmod Nemr Alijla"
+
+# 2026-07-24 04:06:02.409977
++/run git init && git add -A && git commit -m "chore(rebrand): rename project to MijlAI UI by Mhmod Nemr Alijla"
